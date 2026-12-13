@@ -21,6 +21,25 @@ local SETTINGS = {
     Debug       = false, -- prints hits in console (F9)
 }
 
+local function showError(msg)
+    warn("[AutoPlayer] ERROR: " .. tostring(msg))
+    local g = Instance.new("ScreenGui")
+    g.ResetOnSpawn = false
+    local t = Instance.new("TextLabel")
+    t.Size = UDim2.fromOffset(500, 60)
+    t.Position = UDim2.new(0, 10, 1, -80)
+    t.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+    t.TextColor3 = Color3.new(1, 1, 1)
+    t.TextWrapped = true
+    t.TextSize = 14
+    t.Text = "AutoPlayer error: " .. tostring(msg)
+    t.Parent = g
+    g.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+    task.delay(20, function() g:Destroy() end)
+end
+
+local okMain, errMain = pcall(function()
+
 if getgenv and getgenv().AutoPlayerStop then
     pcall(getgenv().AutoPlayerStop)
 end
@@ -28,7 +47,9 @@ end
 local Players    = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS        = game:GetService("UserInputService")
-local VIM        = game:GetService("VirtualInputManager")
+local VIM
+pcall(function() VIM = game:GetService("VirtualInputManager") end)
+if not VIM then SETTINGS.UseKeypress = true end
 
 local player    = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -276,3 +297,7 @@ if getgenv then
 end
 
 print("[AutoPlayer v2] loaded - RightShift to toggle")
+
+end)
+
+if not okMain then showError(errMain) end
